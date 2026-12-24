@@ -1,0 +1,53 @@
+/* The certificate. One unit (--u) is one point on the original A4 artwork, so it scales to any width. */
+.cert { container-type: inline-size; width: 100%; aspect-ratio: 842.25 / 595.5; position: relative; overflow: hidden;
+  background: #041d2b; color: #fff; font-family: "Tomorrow", "Segoe UI", sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cert * { box-sizing: border-box; margin: 0; }
+.cert-sheet { --u: calc(100cqw / 842.25); position: absolute; inset: 0; text-align: center; }
+.cert-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cert-logo { position: absolute; height: auto; }
+.cert-title, .cert-lead, .cert-name, .cert-rule, .cert-citation, .cert-sign, .cert-id { position: absolute; }
+.cert-title { left: 0; right: 0; top: calc(136 * var(--u)); font-size: calc(38.5 * var(--u)); line-height: 1.2; font-weight: 400; color: #00f9ff; }
+.cert-lead { left: 0; right: 0; top: calc(182 * var(--u)); font-size: calc(19.5 * var(--u)); line-height: 1.2; font-style: italic; }
+.cert-name { left: calc(135 * var(--u)); width: calc(571 * var(--u)); top: calc(210 * var(--u)); height: calc(46 * var(--u));
+  display: flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 1;
+  font-weight: 600; font-size: calc(33 * var(--fit, 1) * var(--u)); }
+.cert-rule { left: calc(135 * var(--u)); width: calc(571 * var(--u)); top: calc(257 * var(--u)); height: calc(6.6 * var(--u)); fill: #00f9ff; }
+.cert-citation { left: calc(120 * var(--u)); width: calc(601 * var(--u)); top: calc(276 * var(--u));
+  font-size: calc(15.8 * var(--u)); line-height: 1.27; font-style: italic; text-wrap: balance; }
+.cert-sign { width: calc(180 * var(--u)); top: calc(392 * var(--u)); }
+.cert-sign-left { left: calc(86 * var(--u)); }
+.cert-sign-right { right: calc(86 * var(--u)); }
+.cert-role { font-size: calc(14 * var(--u)); line-height: 1.36; font-style: italic; color: #00f9ff; white-space: pre-line; }
+.cert-line { display: block; width: calc(161 * var(--u)); height: calc(1.4 * var(--u)); margin: calc(23 * var(--u)) auto calc(5 * var(--u)); fill: #00f9ff; }
+.cert-signer { font-size: calc(14.8 * var(--u)); line-height: 1.2; white-space: nowrap; }
+.cert-id { left: 0; right: 0; top: calc(459 * var(--u)); font-size: calc(10.5 * var(--u)); line-height: 1.2; color: #9fc4d2; }
+
+/* Shared button */
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; border: 0; cursor: pointer;
+  font: 600 1rem/1 "Tomorrow", "Segoe UI", sans-serif; text-decoration: none; color: #00f9ff; background: #0b3a4d;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.btn:hover { background: #115068; }
+.btn-main { background: #00f9ff; color: #04202c; }
+.btn-main:hover { background: #8ffcff; }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.btn-main:focus-visible { outline-color: #04202c; }
+
+/* Certificate pages */
+.certificate-page { margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  background: #020e16; color: #fff; font-family: "Tomorrow", "Segoe UI", sans-serif; }
+.certificate-page main { width: min(100%, 1180px, calc((100vh - 120px) * 1.4144)); }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+@media (max-width: 700px) {
+  .certificate-page { padding: 12px; }
+  .certificate-page main { width: 100%; }
+}
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  .certificate-page { display: block; min-height: 0; padding: 0; background: none; }
+  .certificate-page { background: #041d2b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .certificate-page main { width: 297mm; }
+  .cert { height: 210mm; aspect-ratio: auto; break-inside: avoid; }
+  .toolbar { display: none; }
+}

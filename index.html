@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCUB Challenge 2026: the champions</title>
+<meta name="description" content="Meet the winning team of the RCUB Challenge, a Counter Strike 2 fundraising tournament in Ulaanbaatar, and open each player's certificate.">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/certificate.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #020e16; color: #fff; font-family: "Tomorrow", "Segoe UI", sans-serif; line-height: 1.5; }
+.bg { position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #020e16f0 0, #020e16b8 45%, #020e1699 100%), url("assets/circuit.jpg") center / cover; }
+
+.stage { position: relative; min-height: calc(100vh - 84px); max-width: 1640px; margin: 0 auto;
+  padding: 40px clamp(20px, 4vw, 72px);
+  display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); column-gap: clamp(56px, 7vw, 120px);
+  align-items: center; align-content: center; }
+
+h1 { margin: 0; font-weight: 600; font-size: clamp(3rem, 5.2vw, 5.1rem); line-height: .95; letter-spacing: -.015em; }
+.intro { margin: 20px 0 30px; max-width: 34ch; font-size: 1.125rem; color: #c3dbe4; }
+
+.roster { list-style: none; margin: 0; padding: 0; }
+.roster button { position: relative; display: flex; align-items: center; width: 100%; min-height: 54px; padding: 8px 0;
+  border: 0; background: none; color: #8fb3c1; font: 400 1.5rem/1.15 "Tomorrow", "Segoe UI", sans-serif; text-align: left;
+  cursor: pointer; overflow-wrap: anywhere; }
+.roster button::before { /* the slanted bars from the certificate frame */
+  content: ""; flex: none; width: 0; height: 15px; margin-right: 0; transition: width .22s, margin .22s;
+  background: linear-gradient(#00f9ff, #00f9ff) 0 0 / 100% 100%;
+  clip-path: polygon(14% 0, 30% 0, 16% 100%, 0 100%, 14% 0, 49% 0, 65% 0, 51% 100%, 35% 100%, 49% 0, 84% 0, 100% 0, 86% 100%, 70% 100%, 84% 0); }
+.roster button:hover { color: #fff; }
+.roster button[aria-pressed="true"] { color: #fff; font-weight: 600; }
+.roster button[aria-pressed="true"]::before { width: 44px; margin-right: 16px; }
+.roster button:focus-visible { outline: 2px solid #00f9ff; outline-offset: 2px; }
+
+.preview { perspective: 1400px; min-width: 0; }
+.card { display: block; width: 100%; box-shadow: 0 30px 90px #000a; transition: transform .25s ease-out; }
+.card:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+.wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.wire path { fill: none; stroke: #00f9ff; stroke-width: 2; }
+.wire .pulse { stroke: #fff; stroke-width: 5; opacity: 0; }
+.wire circle { fill: #00f9ff; }
+
+footer { max-width: 1640px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 72px) 32px; color: #a5c4d0; }
+footer p { margin: 0; text-wrap: balance; }
+
+@media (max-width: 980px) {
+  .stage { grid-template-columns: minmax(0, 1fr); row-gap: 32px; align-content: start; min-height: 0; padding-top: 32px; }
+  .wire { display: none; }
+  .roster { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .roster button { font-size: 1.15rem; min-height: 48px; }
+  .roster button[aria-pressed="true"]::before { width: 30px; margin-right: 10px; }
+  .roster button::before { height: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .roster button::before { transition: none; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<main class="stage" id="stage">
+  <section aria-label="Winning team">
+    <h1>RCUB Challenge</h1>
+    <p class="intro"><span id="team"></span> took first place in Counter&nbsp;Strike&nbsp;2. Pick a player to see their certificate.</p>
+    <ul class="roster" id="roster"></ul>
+  </section>
+
+  <section class="preview" id="preview" aria-label="Certificate preview">
+    <a class="card" id="card"></a>
+    <div class="actions">
+      <a class="btn btn-main" id="open">Open certificate</a>
+    </div>
+  </section>
+
+  <svg class="wire" id="wire" aria-hidden="true"><path class="line"/><path class="pulse"/><circle r="5"/><circle r="5"/></svg>
+</main>
+
+<footer><p>Esport fundraising event 2026, organized by the Rotary Club of Ulaanbaatar and the Rotaract Club of Tsetsee Gung.</p></footer>
+<noscript><p><a href="players/player1.html">Player 1</a> <a href="players/player2.html">Player 2</a> <a href="players/player3.html">Player 3</a> <a href="players/player4.html">Player 4</a> <a href="players/player5.html">Player 5</a></p></noscript>
+
+<script src="assets/players.js"></script>
+<script src="assets/certificate.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const players = EVENT.players, calm = matchMedia("(prefers-reduced-motion: reduce)");
+const stage = $("stage"), card = $("card"), wire = $("wire");
+const [line, pulse] = wire.querySelectorAll("path"), [dotA, dotB] = wire.querySelectorAll("circle");
+$("team").textContent = EVENT.team;
+
+const cert = buildCertificate(card, players[0], "assets/");
+let chosen = 0, waiting = 0;
+
+const buttons = players.map((p, i) => {
+  const li = document.createElement("li"), b = document.createElement("button"), s = document.createElement("span");
+  b.type = "button"; s.textContent = p.name; b.append(s); b.onclick = () => choose(i, true);
+  li.append(b); $("roster").append(li);
+  return b;
+});
+
+// Circuit trace from the chosen name to the certificate frame, with 45 degree corners like the frame itself.
+function drawWire() {
+  const o = stage.getBoundingClientRect(), b = buttons[chosen].getBoundingClientRect(),
+        c = $("preview").getBoundingClientRect(), t = buttons[chosen].lastChild.getBoundingClientRect(),
+        h = c.width * 595.5 / 842.25;
+  const x1 = t.right - o.left + 18, y1 = b.top + b.height / 2 - o.top,
+        x2 = c.left - o.left + c.width * .031, y2 = c.top - o.top + h * .437;
+  const dy = y2 - y1, bend = Math.max(x1 + 10, x2 - c.width * .031 - 24 - Math.abs(dy));
+  const run = Math.min(Math.abs(dy), Math.max(0, x2 - 14 - bend));
+  const d = `M${x1} ${y1}H${bend}L${bend + run} ${y2}H${x2}`;
+  line.setAttribute("d", d); pulse.setAttribute("d", d);
+  dotA.setAttribute("cx", x1); dotA.setAttribute("cy", y1);
+  dotB.setAttribute("cx", x2); dotB.setAttribute("cy", y2);
+}
+
+function choose(i, animate) {
+  chosen = i;
+  const p = players[i];
+  buttons.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  card.href = $("open").href = p.page;
+  card.setAttribute("aria-label", "Open the certificate for " + p.name);
+  clearTimeout(waiting);
+  const move = animate && !calm.matches, wired = getComputedStyle(wire).display !== "none";
+  if (!move) { cert.show(p); drawWire(); return; }
+  cert.clear();
+  line.style.opacity = dotA.style.opacity = dotB.style.opacity = .35;
+  setTimeout(drawWire, 230);           // after the name has finished sliding over
+  waiting = setTimeout(() => {
+    if (wired) {
+      const len = pulse.getTotalLength();
+      pulse.style.strokeDasharray = `46 ${len + 46}`;
+      pulse.animate([{ opacity: 1, strokeDashoffset: 46 }, { opacity: 1, strokeDashoffset: -len }], { duration: 380, easing: "ease-in" });
+    }
+    waiting = setTimeout(() => {
+      line.style.opacity = dotA.style.opacity = dotB.style.opacity = 1;
+      cert.show(p, true);
+    }, wired ? 360 : 0);
+  }, 240);
+}
+
+// The certificate leans toward the pointer.
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  card.addEventListener("pointermove", e => {
+    if (calm.matches) return;
+    const r = $("preview").getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / (r.width * .707) - .5;
+    card.style.transform = `rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg)`;
+  });
+  card.addEventListener("pointerleave", () => card.style.transform = "");
+}
+
+choose(0, false);
+new ResizeObserver(drawWire).observe(stage);
+document.fonts.ready.then(() => { drawWire(); choose(0, true); });
+</script>
+</body>
+</html>
